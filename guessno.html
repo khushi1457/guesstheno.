@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Guess the Number</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f5f0e8;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: #3a322a;
+  padding: 1.5rem;
+}
+.card {
+  width: 100%;
+  max-width: 460px;
+  background: #faf7f2;
+  border: 1px solid #d8cfc4;
+  border-radius: 20px;
+  padding: 2.25rem 2rem;
+}
+.eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #a89880;
+  margin-bottom: 8px;
+}
+h1 {
+  font-size: 26px;
+  font-weight: 600;
+  color: #3a322a;
+  line-height: 1.2;
+}
+h1 span { color: #b07d4a; }
+.tagline {
+  font-size: 14px;
+  color: #9a8a78;
+  margin-top: 6px;
+  line-height: 1.5;
+}
+.diff-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 1.75rem;
+}
+.diff-btn {
+  flex: 1;
+  padding: 8px 4px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid #d8cfc4;
+  border-radius: 10px;
+  background: #f5f0e8;
+  color: #9a8a78;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.diff-btn:hover { border-color: #b07d4a; color: #8a5e30; }
+.diff-btn.active {
+  border-color: #b07d4a;
+  background: #f0e8dc;
+  color: #8a5e30;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 1.75rem;
+}
+.stat {
+  background: #ede8e0;
+  border: 1px solid #d8cfc4;
+  border-radius: 12px;
+  padding: 12px 10px;
+  text-align: center;
+}
+.stat-label {
+  font-size: 11px;
+  color: #9a8a78;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 4px;
+}
+.stat-value {
+  font-size: 22px;
+  font-weight: 600;
+  color: #3a322a;
+  font-variant-numeric: tabular-nums;
+}
+.range-bar {
+  background: #ede8e0;
+  border: 1px solid #d8cfc4;
+  border-radius: 10px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  font-size: 13px;
+}
+.range-label { color: #9a8a78; }
+.range-vals { color: #b07d4a; font-weight: 500; }
+.input-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 1rem;
+}
+input[type="number"] {
+  flex: 1;
+  height: 48px;
+  padding: 0 16px;
+  font-size: 16px;
+  background: #ede8e0;
+  border: 1px solid #d8cfc4;
+  border-radius: 12px;
+  color: #3a322a;
+  outline: none;
+  transition: border-color 0.15s;
+  -moz-appearance: textfield;
+}
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+input[type="number"]:focus { border-color: #b07d4a; }
+input[type="number"]:disabled { opacity: 0.4; cursor: not-allowed; }
+.guess-btn {
+  height: 48px;
+  padding: 0 22px;
+  font-size: 15px;
+  font-weight: 600;
+  background: #b07d4a;
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+  white-space: nowrap;
+}
+.guess-btn:hover { background: #c2905e; }
+.guess-btn:active { transform: scale(0.97); }
+.guess-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+.hint-box {
+  border-radius: 12px;
+  padding: 16px;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: center;
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+  transition: background 0.2s, color 0.2s;
+  line-height: 1.4;
+}
+.hint-default { background: #ede8e0; color: #9a8a78;  border: 1px solid #d8cfc4; }
+.hint-low     { background: #fdf3e3; color: #a07030;  border: 1px solid #e8d5b0; }
+.hint-high    { background: #e8f0f8; color: #4a78a8;  border: 1px solid #b8cfe0; }
+.hint-win     { background: #eaf4ec; color: #3a8a4a;  border: 1px solid #b0d8b8; }
+.hint-lose    { background: #f8ebe8; color: #a84a3a;  border: 1px solid #e0b8b0; }
+.history {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 28px;
+  margin-bottom: 1.25rem;
+}
+.badge {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid;
+}
+.badge-low  { background: #fdf3e3; color: #a07030; border-color: #e8d5b0; }
+.badge-high { background: #e8f0f8; color: #4a78a8; border-color: #b8cfe0; }
+.badge-win  { background: #eaf4ec; color: #3a8a4a; border-color: #b0d8b8; }
+.reset-btn {
+  width: 100%;
+  padding: 11px;
+  font-size: 14px;
+  font-weight: 500;
+  border: 1px solid #d8cfc4;
+  border-radius: 12px;
+  background: transparent;
+  color: #9a8a78;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.reset-btn:hover { border-color: #b07d4a; color: #8a5e30; background: #f0e8dc; }
+canvas#fx {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 999;
+}
+@keyframes pop { 0%,100%{transform:scale(1)} 40%{transform:scale(1.04)} }
+.pop { animation: pop 0.4s ease; }
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="card">
+  <div style="margin-bottom:1.75rem">
+    <p class="eyebrow">Number Game</p>
+    <h1>Guess the <span>secret</span> number</h1>
+    <p class="tagline" id="tagline">I'm thinking of a number between 1 and 50. Can you find it?</p>
+  </div>
+  <div class="diff-row">
+    <button class="diff-btn active" onclick="setDiff('easy')"   id="d-easy">Easy (1–50)</button>
+    <button class="diff-btn"        onclick="setDiff('medium')" id="d-medium">Medium (1–100)</button>
+    <button class="diff-btn"        onclick="setDiff('hard')"   id="d-hard">Hard (1–200)</button>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="stat-label">Attempts</div><div class="stat-value" id="attempts">0</div></div>
+    <div class="stat"><div class="stat-label">Remaining</div><div class="stat-value" id="remaining">7</div></div>
+    <div class="stat"><div class="stat-label">Wins</div><div class="stat-value" id="wins">0</div></div>
+  </div>
+  <div class="range-bar">
+    <span class="range-label">Current range</span>
+    <span class="range-vals" id="rangeVals">1 — 50</span>
+  </div>
+  <div class="input-row">
+    <input type="number" id="guessInput" placeholder="Your guess…" min="1" max="50" />
+    <button class="guess-btn" onclick="makeGuess()" id="guessBtn">Guess</button>
+  </div>
+  <div class="hint-box hint-default" id="hintBox">Enter a number and press Guess</div>
+  <div class="history" id="history"></div>
+  <button class="reset-btn" onclick="resetGame()">↺ &nbsp;New game</button>
+</div>
+
+<script>
+const DIFFS = {
+  easy:   { max: 50,  attempts: 7  },
+  medium: { max: 100, attempts: 8  },
+  hard:   { max: 200, attempts: 10 }
+};
+let secret, attempts, maxAttempts, rangeMax, wins = 0, diff = 'easy', gameOver = false;
+let fxActive = false, fxParticles = [], fxRain = [], fxAnim = null;
+
+const canvas = document.getElementById('fx');
+const ctx = canvas.getContext('2d');
+
+function resizeFx() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+window.addEventListener('resize', resizeFx);
+resizeFx();
+
+function stopFx() {
+  fxActive = false;
+  if (fxAnim) { cancelAnimationFrame(fxAnim); fxAnim = null; }
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  fxParticles = []; fxRain = [];
+}
+
+function launchConfetti() {
+  stopFx(); fxActive = true;
+  const colors = ['#b07d4a','#c2905e','#d4b896','#8a5e30','#f0d8c0','#a07040','#e8c8a0','#d4a870'];
+  fxParticles = [];
+  for (let i = 0; i < 180; i++) {
+    fxParticles.push({
+      x: Math.random() * canvas.width,
+      y: -10 - Math.random() * 300,
+      vx: (Math.random() - 0.5) * 5,
+      vy: 2 + Math.random() * 4,
+      size: 6 + Math.random() * 9,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      rot: Math.random() * 360,
+      rotV: (Math.random() - 0.5) * 9,
+      shape: Math.random() > 0.5 ? 'rect' : 'circle'
+    });
+  }
+  const start = performance.now();
+  function drawC(ts) {
+    if (!fxActive) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const age = (ts - start) / 1000;
+    const alpha = Math.max(0, 1 - Math.max(0, age - 3) / 2);
+    fxParticles.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.09; p.rot += p.rotV;
+      ctx.save(); ctx.globalAlpha = alpha;
+      ctx.fillStyle = p.color;
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot * Math.PI / 180);
+      if (p.shape === 'circle') {
+        ctx.beginPath(); ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.6);
+      }
+      ctx.restore();
+    });
+    if (age < 5) { fxAnim = requestAnimationFrame(drawC); } else { stopFx(); }
+  }
+  fxAnim = requestAnimationFrame(drawC);
+}
+
+function launchRain() {
+  stopFx(); fxActive = true;
+  fxRain = [];
+  for (let i = 0; i < 130; i++) {
+    fxRain.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height - canvas.height,
+      speed: 6 + Math.random() * 7,
+      len: 12 + Math.random() * 22,
+      alpha: 0.2 + Math.random() * 0.45
+    });
+  }
+  const start = performance.now();
+  function drawR(ts) {
+    if (!fxActive) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const age = (ts - start) / 1000;
+    const fadeOut = Math.max(0, 1 - Math.max(0, age - 3) / 2);
+    fxRain.forEach(d => {
+      d.y += d.speed;
+      if (d.y > canvas.height) { d.y = -20; d.x = Math.random() * canvas.width; }
+      ctx.save();
+      ctx.globalAlpha = d.alpha * fadeOut;
+      ctx.strokeStyle = '#7aaccc';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(d.x, d.y);
+      ctx.lineTo(d.x - 2, d.y + d.len);
+      ctx.stroke();
+      ctx.restore();
+    });
+    if (age < 5) { fxAnim = requestAnimationFrame(drawR); } else { stopFx(); }
+  }
+  fxAnim = requestAnimationFrame(drawR);
+}
+
+function setDiff(d) {
+  diff = d;
+  document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('d-' + d).classList.add('active');
+  resetGame();
+}
+
+function resetGame() {
+  stopFx();
+  const cfg = DIFFS[diff];
+  rangeMax    = cfg.max;
+  maxAttempts = cfg.attempts;
+  secret      = Math.floor(Math.random() * rangeMax) + 1;
+  attempts    = 0;
+  gameOver    = false;
+  document.getElementById('attempts').textContent  = 0;
+  document.getElementById('remaining').textContent = maxAttempts;
+  document.getElementById('wins').textContent      = wins;
+  document.getElementById('rangeVals').textContent = '1 — ' + rangeMax;
+  document.getElementById('tagline').textContent   = "I'm thinking of a number between 1 and " + rangeMax + ". Can you find it?";
+  setHint('default', 'Enter a number and press Guess');
+  document.getElementById('history').innerHTML = '';
+  const inp = document.getElementById('guessInput');
+  inp.value = ''; inp.max = rangeMax; inp.disabled = false;
+  document.getElementById('guessBtn').disabled = false;
+  inp.focus();
+}
+
+function makeGuess() {
+  if (gameOver) return;
+  const inp = document.getElementById('guessInput');
+  const val = parseInt(inp.value);
+  if (!val || val < 1 || val > rangeMax) {
+    setHint('lose', 'Please enter a number between 1 and ' + rangeMax + '.'); return;
+  }
+  attempts++;
+  const remaining = maxAttempts - attempts;
+  document.getElementById('attempts').textContent  = attempts;
+  document.getElementById('remaining').textContent = remaining;
+  if (val === secret) {
+    setHint('win', '🎉 Yes! ' + secret + ' is correct — you nailed it in ' + attempts + ' attempt' + (attempts > 1 ? 's' : '') + '!');
+    addBadge(val, 'win');
+    wins++;
+    document.getElementById('wins').textContent = wins;
+    document.getElementById('tagline').textContent = 'Nice work! Start a new game?';
+    end(); launchConfetti();
+  } else if (attempts >= maxAttempts) {
+    setHint('lose', 'Out of guesses. The number was ' + secret + '. Better luck next time!');
+    addBadge(val, val < secret ? 'low' : 'high');
+    document.getElementById('tagline').textContent = 'Game over — try again!';
+    end(); launchRain();
+  } else if (val < secret) {
+    setHint('low', '↑ Too low! Go higher. ' + remaining + ' guess' + (remaining !== 1 ? 'es' : '') + ' left.');
+    addBadge(val, 'low');
+  } else {
+    setHint('high', '↓ Too high! Go lower. ' + remaining + ' guess' + (remaining !== 1 ? 'es' : '') + ' left.');
+    addBadge(val, 'high');
+  }
+  inp.value = '';
+  if (!gameOver) inp.focus();
+}
+
+function end() {
+  gameOver = true;
+  document.getElementById('guessInput').disabled = true;
+  document.getElementById('guessBtn').disabled   = true;
+}
+
+function setHint(type, text) {
+  const box = document.getElementById('hintBox');
+  box.className = 'hint-box hint-' + type;
+  box.textContent = text;
+  box.classList.remove('pop');
+  void box.offsetWidth;
+  box.classList.add('pop');
+}
+
+function addBadge(val, type) {
+  const arrow = { low: '↑', high: '↓', win: '✓' }[type] || '';
+  const b = document.createElement('span');
+  b.className = 'badge badge-' + type;
+  b.textContent = val + ' ' + arrow;
+  document.getElementById('history').appendChild(b);
+}
+
+document.getElementById('guessInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') makeGuess();
+});
+
+resetGame();
+</script>
+</body>
+</html>
